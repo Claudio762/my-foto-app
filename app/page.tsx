@@ -10,6 +10,9 @@ type FotoBlob = {
 };
 
 export default function Home() {
+  const [autenticato, setAutenticato] = useState(false);
+  const [passwordSito, setPasswordSito] = useState("");
+  const [erroreAccesso, setErroreAccesso] = useState("");
   const [fotos, setFotos] = useState<FotoBlob[]>([]);
   const [mostraForm, setMostraForm] = useState(false);
   const [messaggio, setMessaggio] = useState("");
@@ -18,8 +21,9 @@ export default function Home() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!autenticato) return;
     caricaFoto();
-  }, []);
+  }, [autenticato]);
 
   async function caricaFoto() {
     try {
@@ -51,6 +55,53 @@ export default function Home() {
     } finally {
       setCaricando(false);
     }
+  }
+
+  // Se non è autenticato mostro solo la schermata di login
+  if (!autenticato) {
+    return (
+      <main className="min-h-screen bg-rose-50 flex items-center justify-center px-4">
+        <div className="bg-white border border-rose-200 rounded-2xl p-8 shadow-sm w-full max-w-sm text-center">
+          <h1 className="text-3xl font-bold text-rose-500 mb-2">
+            Area riservata, password richiesta
+          </h1>
+          <p className="text-rose-300 text-sm mb-6">solo noi due 🌸</p>
+          <input
+            type="password"
+            placeholder="password..."
+            value={passwordSito}
+            onChange={(e) => setPasswordSito(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                if (passwordSito === "lari141225") {
+                  setAutenticato(true);
+                  setErroreAccesso("");
+                } else {
+                  setErroreAccesso("Password sbagliata! 🔒");
+                }
+              }
+            }}
+            className="w-full border border-rose-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300 mb-3"
+          />
+          <button
+            onClick={() => {
+              if (passwordSito === "lari141225") {
+                setAutenticato(true);
+                setErroreAccesso("");
+              } else {
+                setErroreAccesso("Password sbagliata! 🔒");
+              }
+            }}
+            className="bg-rose-400 hover:bg-rose-500 text-white font-semibold py-2 px-6 rounded-full transition-colors duration-200 w-full"
+          >
+            Entra
+          </button>
+          {erroreAccesso && (
+            <p className="text-rose-400 text-sm mt-3">{erroreAccesso}</p>
+          )}
+        </div>
+      </main>
+    );
   }
 
   return (
